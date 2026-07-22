@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# IDE / editor
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ML model weights (앱 실행 시 자동 다운로드)
+*.onnx
+*.tflite
+*.task
+*.pt
+*.pth
+
+# 처리 결과·임시 업로드 (원본/마스킹본 모두 커밋 금지)
+masked/*
+!masked/.gitignore
+_tmp_*.jpg
+_tmp_*.png
+*_masked.jpg
+*_masked.png
+
+# Logs
+*.log

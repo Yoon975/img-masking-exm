@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>제보 사진 얼굴 마스킹</title>
+  <style>
+    :root {
+      --bg: #f3f1ec;
+      --ink: #1c1b19;
+      --muted: #5c574f;
+      --line: #d8d2c6;
+      --accent: #0f5c4c;
+      --card: #fffdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Pretendard", "Noto Sans KR", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 0%, #e7efe9 0%, transparent 45%),
+        radial-gradient(circle at 90% 10%, #f0e8d8 0%, transparent 40%),
+        var(--bg);
+      min-height: 100vh;
+    }
+    main {
+      width: min(720px, calc(100% - 2rem));
+      margin: 2.5rem auto 3rem;
+    }
+    h1 {
+      font-size: clamp(1.6rem, 3vw, 2rem);
+      margin: 0 0 0.4rem;
+      letter-spacing: -0.02em;
+    }
+    .lead {
+      margin: 0 0 1.5rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    form {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 1.25rem;
+      display: grid;
+      gap: 1rem;
+    }
+    .drop {
+      border: 1.5px dashed #b9b2a4;
+      border-radius: 12px;
+      padding: 1.25rem;
+      text-align: center;
+      background: #faf7f1;
+    }
+    .drop input { width: 100%; }
+    .hint {
+      margin: 0.6rem 0 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    button {
+      appearance: none;
+      border: 0;
+      border-radius: 999px;
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+      padding: 0.85rem 1.2rem;
+      cursor: pointer;
+    }
+    button:hover { filter: brightness(1.05); }
+    .flash {
+      margin: 0 0 1rem;
+      padding: 0.8rem 1rem;
+      border-radius: 10px;
+      background: #e8f3ef;
+      color: #18463c;
+    }
+    .preview {
+      margin-top: 1.5rem;
+    }
+    .preview img {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+    .list {
+      margin-top: 2rem;
+    }
+    .list h2 {
+      font-size: 1.05rem;
+      margin: 0 0 0.75rem;
+    }
+    .list ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 0.5rem;
+    }
+    .list a {
+      color: var(--accent);
+      text-decoration: none;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>제보 사진 얼굴 마스킹</h1>
+    <p class="lead">첨부한 사진은 서버 메모리에서만 모자이크 처리되며, 원본은 저장하지 않습니다. 마스킹된 이미지만 보관됩니다.</p>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for message in messages %}
+          <div class="flash">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data">
+      <div class="drop">
+        <input type="file" name="photo" accept="image/*" required />
+        <p class="hint">최대 15MB · jpg/png/webp 등</p>
+      </div>
+      <button type="submit">모자이크 후 저장</button>
+    </form>
+
+    {% if request.args.get('saved') %}
+      <section class="preview">
+        <h2>방금 저장된 마스킹 이미지</h2>
+        <img src="{{ url_for('masked_file', filename=request.args.get('saved')) }}" alt="마스킹 결과" />
+      </section>
+    {% endif %}
+
+    {% if files %}
+      <section class="list">
+        <h2>최근 저장된 마스킹본</h2>
+        <ul>
+          {% for name in files %}
+            <li><a href="{{ url_for('masked_file', filename=name) }}" target="_blank">{{ name }}</a></li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+  </main>
+</body>
+</html>
